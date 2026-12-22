@@ -1,32 +1,22 @@
 PKG_NAME="fbalpha2019"
 PKG_VERSION="placeholder"
-PKG_LICENSE="GPL"
+PKG_LICENSE="Non-commercial"
 PKG_SITE="https://github.com/libretro/beetle-finalarcade2019"
-PKG_URL="$(PKG_SITE).git"
-PKG_GIT_CLONE_BRANCH="master"
+PKG_URL="${PKG_SITE}.git"
 PKG_DEPENDS_TARGET="toolchain"
-PKG_SECTION="libretro"
-PKG_SHORTDESC="Final Burn Alpha 2019 (final version) libretro core"
+PKG_LONGDESC="Port of Final Burn Alpha 2019 (final version) to Libretro"
+PKG_TOOLCHAIN="make"
+PKG_MAKE_OPTS_TARGET="-f makefile.libretro"
 
-PKG_MAKEFILE="makefile.libretro"
-PKG_TARGET="fbalpha2019_libretro.so"
-PKG_LIBRETRO_CORE="yes"
+if [ "${ARCH}" = "arm" ]; then
+  PKG_MAKE_OPTS_TARGET+=" platform=armv"
+fi
 
-make_target() {
-  make -f $(PKG_MAKEFILE) \
-    platform=unix \
-    CC="$(TARGET_CC)" \
-    CXX="$(TARGET_CXX)" \
-    AR="$(TARGET_AR)" \
-    STRIP="$(TARGET_STRIP)" \
-    EXTRA_CFLAGS="$(TARGET_CFLAGS) -O2 -ffast-math" \
-    EXTRA_LDFLAGS="$(TARGET_LDFLAGS)"
+pre_make_target() {
+  PKG_MAKE_OPTS_TARGET+=" CC=${CC} CXX=${CXX}"
 }
 
 makeinstall_target() {
-  mkdir -p $(INSTALL)/usr/lib/libretro
-  cp $(PKG_TARGET) $(INSTALL)/usr/lib/libretro/
-  
-  mkdir -p $(INSTALL)/usr/share/libretro-database/fbalpha2019
-  cp -r dats/* $(INSTALL)/usr/share/libretro-database/fbalpha2019/
+  mkdir -p ${INSTALL}/usr/lib/libretro
+  cp -v fbalpha_libretro.so ${INSTALL}/usr/lib/libretro/fbalpha2019_libretro.so
 }
